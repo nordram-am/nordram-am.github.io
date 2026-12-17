@@ -1012,6 +1012,29 @@
     panel.classList.add('live');
   })();
 
+  // An invite from a friend: the app shares nordram.am/?ref=<code>, one short
+  // random code per inviting account. A valid code is kept for this tab, so it
+  // survives the language switch, and goes with the tester sign-up as a hidden
+  // "ref" field, so the email we get names the invite. Anything else in ?ref=
+  // is ignored, and with no code the form sends no ref field at all.
+  (function () {
+    var form = document.getElementById('join');
+    var valid = /^[A-Za-z0-9_-]{1,32}$/;
+    var found = /[?&]ref=([^&]*)/.exec(location.search);
+    var ref = found && valid.test(found[1]) ? found[1] : '';
+    // Private modes can refuse storage; the code then lasts for this page only.
+    try {
+      if (ref) sessionStorage.setItem('nordram-ref', ref);
+      else ref = sessionStorage.getItem('nordram-ref') || '';
+    } catch (e) {}
+    if (!form || !valid.test(ref)) return;
+    var input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = 'ref';
+    input.value = ref;
+    form.insertBefore(input, form.querySelector('.botcheck'));
+  })();
+
   // The tester sign-up, sent without leaving the page. With no script, or a
   // browser without fetch, the form posts to Web3Forms as an ordinary form.
   (function () {
